@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
+from django.urls import reverse
 
 
 class Category(models.Model):
@@ -42,6 +43,7 @@ class Post(models.Model):
 
     content = models.TextField()
     excerpt = models.TextField(max_length=300, blank=True)
+
     cover_image = models.ImageField(
         upload_to='post_images/',
         blank=True
@@ -62,6 +64,12 @@ class Post(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse(
+            'post_detail',
+            kwargs={'slug': self.slug}
+        )
 
     def save(self, *args, **kwargs):
         if self.status == 'published' and not self.published_at:

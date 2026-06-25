@@ -22,6 +22,17 @@ class PostDetailView(DetailView):
     template_name = 'blog/post_detail.html'
     slug_field = 'slug'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['comments'] = self.object.comments.filter(
+            is_active=True
+        )
+
+        context['comment_form'] = CommentForm()
+
+        return context
+
 
 def register_view(request):
     if request.method == 'POST':
@@ -57,7 +68,19 @@ class PostDeleteView(DeleteView):
 
 
 def add_comment(request, slug):
-    return redirect('home')
+    post = get_object_or_404(Post, slug=slug)
+
+    if request.method == 'POST':
+        form = CommentForm(request.POST)
+
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.post = post
+            comment.author = request.user
+            comment.is_active = True
+            comment.save()
+
+    return redirect('post_detail', slug=slug)
 
 
 class CategoryPostsView(ListView):
